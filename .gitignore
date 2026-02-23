@@ -1,0 +1,7 @@
+venv*/
+.env
+__pycache__
+docs/
+rag_langchain.ipynb
+Untitled.ipynb
+.virtual_documents/
