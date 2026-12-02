@@ -1,0 +1,13 @@
+# Dépendances OPTIONNELLES d'observabilité (Phase 2).
+# Le cœur de Migroo fonctionne SANS ces paquets. Installe-les seulement pour
+# activer le traçage du pipeline RAG dans Phoenix.
+#
+#   pip install -r requirements-observability.txt
+#
+# Phoenix tourne 100% en local (UI sur http://localhost:6006) → aucune donnée
+# ne quitte le PC, conforme à l'invariant de confidentialité de Migroo.
+
+arize-phoenix>=5.0.0
+openinference-semantic-conventions>=0.1.9
+opentelemetry-sdk>=1.27.0
+opentelemetry-exporter-otlp>=1.27.0

@@ -1,0 +1,139 @@
+# Migroo Local - Configuration
+# Généré automatiquement par le wizard `python -m src.cli init`
+# Tu peux éditer ce fichier manuellement à tout moment.
+
+# --- Dossiers à indexer ---
+# Chaque source a un name (label) et un path (chemin absolu).
+# type: "downloads" active les filtres spéciaux (>6 mois exclus, petits PDFs exclus).
+sources:
+  - path: ~/Documents
+    name: "Documents"
+  - path: ~/Desktop
+    name: "Bureau"
+  - path: ~/Downloads
+    name: "Téléchargements"
+    type: "downloads"
+  # - path: ~/OneDrive - Sonatel
+  #   name: "OneDrive Sonatel"
+
+# --- Extensions supportées en V1 ---
+# V2 ajoutera .excalidraw, .py/.js/etc.
+# V3 ajoutera .msg/.eml, OneNote
+extensions:
+  - .pdf
+  - .docx
+  - .md
+  - .txt
+
+# --- Exclusions intelligentes ---
+exclusions:
+  # Patterns de fichiers à ignorer (style glob)
+  patterns:
+    - "~$*"           # fichiers Office ouverts (lock files)
+    - "*.tmp"
+    - "*.temp"
+    - "*.cache"
+    - "*.log"
+    - "*.bak"
+    - ".DS_Store"
+    - "Thumbs.db"
+    - "desktop.ini"
+
+  # Dossiers entiers à ignorer (n'importe où dans l'arbo)
+  directories:
+    - "node_modules"
+    - ".git"
+    - ".venv"
+    - "venv"
+    - "__pycache__"
+    - ".idea"
+    - ".vscode"
+    - "$RECYCLE.BIN"
+    - ".Trash"
+    - "System Volume Information"
+    - ".cache"
+    - ".npm"
+    - ".yarn"
+
+  # Taille max d'un fichier (Mo). Au-delà on ignore (grosses archives, vidéos).
+  max_file_size_mb: 50
+
+  # Filtres spéciaux Téléchargements (appliqués UNIQUEMENT aux sources type=downloads)
+  downloads_filters:
+    max_age_days: 180       # exclut les fichiers >6 mois
+    min_pdf_size_kb: 100    # exclut les petits PDFs (tickets, reçus)
+
+# --- Embeddings ---
+embedder:
+  model: "BAAI/bge-m3"
+  dimensions: 1024
+  device: "cpu"  # ou "cuda" / "mps" si GPU
+
+# --- Vector store ---
+vector_store:
+  type: "qdrant"
+  path: "./data/qdrant"
+  collection: "migroo_local"
+  # --- Mode serveur (active le dashboard web Qdrant) ---
+  # Décommenter pour basculer en mode serveur :
+  #   docker run -d -p 6333:6333 -v ./data/qdrant:/qdrant/storage qdrant/qdrant
+  # Puis ouvrir http://localhost:6333/dashboard
+  # url: "http://localhost:6333"
+  # api_key: "${QDRANT_API_KEY}"   # uniquement si Qdrant Cloud
+
+# --- LLM ---
+# Providers supportés : ollama, openai, anthropic (claude), gemini, groq
+# Les clés API sont lues depuis les variables d'environnement (recommandé)
+# ou depuis le champ `api_key` (déconseillé : ne JAMAIS committer config.yaml).
+# Tu peux aussi écrire api_key: "${MA_VAR}" pour pointer vers une env var custom.
+llm:
+  # provider: "ollama"
+  # model: "qwen2.5:14b"
+  # base_url: "http://localhost:11434"
+  # temperature: 0.1
+
+  # --- Exemples alternatifs (décommenter UN seul bloc) ---
+
+  # # OpenAI (clé : OPENAI_API_KEY)
+  # provider: "openai"
+  # model: "gpt-4o-mini"          # rapide & pas cher ; ou "gpt-4o", "gpt-5"
+  # temperature: 0.1
+
+  # # Anthropic Claude (clé : ANTHROPIC_API_KEY)
+  # provider: "anthropic"
+  # model: "claude-haiku-4-5-20251001"   # rapide ; ou "claude-sonnet-4-6"
+  # temperature: 0.1
+  # max_tokens: 2048
+
+  # # Google Gemini (clé : GEMINI_API_KEY)
+  # provider: "gemini"
+  # model: "gemini-1.5-flash"     # rapide & gratuit ; ou "gemini-1.5-pro"
+  # temperature: 0.1
+
+  # Groq — ultra-rapide, gratuit (clé : GROQ_API_KEY)
+  # ⚠ llama-3.3-70b-versatile est déprécié par Groq (décommission 16/08/2026).
+  provider: "groq"
+  model: "openai/gpt-oss-120b"   # remplaçant recommandé ; ou "qwen/qwen3.6-27b"
+  temperature: 0.1
+
+# --- Retrieval ---
+retrieval:
+  top_k_dense: 20       # candidats par recherche dense
+  top_k_bm25: 20        # candidats par BM25
+  top_k_final: 5        # après fusion RRF
+  hybrid_alpha: 0.5     # 0=BM25 only, 1=dense only
+
+# --- Chunking ---
+chunking:
+  chunk_size: 512
+  chunk_overlap: 50
+  hierarchical: true
+
+# --- Service ---
+service:
+  host: "127.0.0.1"
+  port: 7842
+  hotkey: "ctrl+shift+space"
+  enable_tray: true
+  enable_hotkey: true
+  autostart: false

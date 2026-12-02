@@ -1,0 +1,20 @@
+[server]
+runOnSave = false
+fileWatcherType = "none"
+headless = true
+port = 8502
+
+[logger]
+level = "debug"
+# Thème Migroo — charte graphique Sonatel (groupe Orange)
+# Couleurs de référence : Orange #FF7900, Noir #000000, Blanc #FFFFFF.
+[theme]
+primaryColor = "#FF7900"            # Orange Sonatel (boutons, accents, focus)
+backgroundColor = "#FFFFFF"         # Fond principal blanc
+secondaryBackgroundColor = "#F4F4F4" # Sidebar / cartes : gris très clair
+textColor = "#141414"               # Texte quasi-noir (lisibilité)
+font = "sans serif"
+
+# Note: fileWatcherType = "none" empêche le watcher de tenter d'importer
+# des sous-modules lourds (ex: `transformers` qui importe optionallement
+# `torchvision`). Gardez `runOnSave = false` si vous ne voulez pas d'auto-reload.

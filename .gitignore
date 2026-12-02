@@ -1,7 +1,36 @@
-venv*/
+# ===== Secrets — NE JAMAIS COMMITTER =====
 .env
-__pycache__
-docs/
-rag_langchain.ipynb
-Untitled.ipynb
-.virtual_documents/
+*.key
+users.yaml
+
+# ===== Données locales (bases vectorielles, index) =====
+data/
+# ===== Documents métier (confidentialité Sonatel — ne pas pousser) =====
+knowledge_base/
+
+# ===== Environnements Python =====
+.myenv/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# ===== Outils / IDE =====
+.idea/
+.vscode/
+.claude/
+*.log
+*.tmp
+
+# ===== Sorties de diagnostic temporaires =====
+_*.txt
+_*.py
+
+# ===== Config locale (contient des choix propres au poste) =====
+# config.yaml est versionné ? NON par défaut (peut contenir des chemins/clés).
+# La référence est config.example.yaml. Décommente si tu veux le versionner :
+config.yaml
+
+# ===== Streamlit local =====
+.streamlit/secrets.toml

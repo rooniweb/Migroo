@@ -1,0 +1,28 @@
+# =============================================================================
+# Utilisateurs Migroo — copie ce fichier en users.yaml puis remplis les comptes.
+# users.yaml est GITIGNORÉ : il ne quitte jamais cette machine.
+#
+# Les mots de passe saisis en clair (champ `password`) sont hashés
+# automatiquement au premier démarrage du serveur : le fichier est réécrit
+# avec `password_hash` et le clair disparaît.
+#
+# role : admin (interface d'administration, réindexation globale) | user
+# sources : répertoires PERSONNELS de l'utilisateur (documents privés,
+#           visibles par lui seul). La base globale reste dans config.yaml.
+# =============================================================================
+users:
+  - login: jdupont
+    prenom: Arona
+    nom: BEN
+    password: "change-moi"
+    role: admin
+    sources: []
+
+  - login: jdupont
+    prenom: Jean
+    nom: DUPONT
+    password: "change-moi-aussi"
+    role: user
+    sources:
+      - path: C:\Users\jdupont\Documents\Projets
+        name: "Mes projets"

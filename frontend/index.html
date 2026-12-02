@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Migroo — Sonatel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- ?v= : cache-busting. Incrémenter à chaque livraison front. -->
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============== SIDEBAR GAUCHE : historique ============== -->
+    <aside class="sidebar-left" id="sidebar-left">
+      <button class="rail-toggle" id="rail-open-left" aria-label="Déplier le panneau gauche" title="Déplier l'historique">›</button>
+      <div class="brand">
+        <div class="logo-square"><span aria-hidden="true">🧠</span></div>
+        <span class="brand-name">Migroo</span>
+        <button class="icon-btn" id="toggle-sidebar" aria-label="Replier le panneau">‹</button>
+      </div>
+
+      <button class="new-question" id="new-question-btn">
+        <span class="plus" aria-hidden="true">+</span>
+        Nouvelle question
+      </button>
+
+      <div class="history-search">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input type="text" id="history-search-input" placeholder="Rechercher…" />
+      </div>
+
+      <nav class="history" id="history-list" aria-label="Historique des conversations">
+        <p class="hint" style="padding:0 12px;">Pose ta première question</p>
+      </nav>
+
+      <div class="user-pill">
+        <div class="avatar" id="user-avatar">—</div>
+        <div class="user-meta">
+          <div class="user-name" id="user-name">Invité</div>
+          <div class="user-dept" id="user-dept">Sonatel</div>
+        </div>
+        <button class="icon-btn" id="admin-btn" aria-label="Administration" title="Administration" style="display:none;">🛠</button>
+        <button class="icon-btn" id="settings-btn" aria-label="Paramètres" title="Paramètres">⚙</button>
+      </div>
+    </aside>
+
+    <!-- ============== ZONE CENTRALE : conversation ============== -->
+    <main class="chat-area">
+      <header class="topbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="reponse">
+            <span aria-hidden="true">✦</span> Réponse
+          </button>
+          <button class="tab" data-tab="documents">
+            <span aria-hidden="true">▤</span> Documents
+            <span class="tab-count" id="tab-doc-count">—</span>
+          </button>
+          <button class="tab" data-tab="pipeline">
+            <span aria-hidden="true">🔬</span> Pipeline
+          </button>
+        </div>
+        <div class="model-badge" id="model-badge" title="Modèle LLM actif">
+          <span class="dot dot-off" id="status-dot"></span>
+          <span id="model-name">connexion…</span>
+        </div>
+      </header>
+
+      <div id="messages" class="messages">
+        <div class="welcome">
+          <h2>Pose une question sur tes documents</h2>
+          <p class="hint">Ex. « Quels sont les points clés de la stratégie de migration ? »</p>
+        </div>
+      </div>
+
+      <form id="ask-form" class="composer">
+        <span class="composer-search" aria-hidden="true">🔍</span>
+        <input id="question" type="text" autocomplete="off" placeholder="Pose une question de suivi…" />
+        <button id="send-btn" type="submit" aria-label="Envoyer">↑</button>
+      </form>
+    </main>
+
+    <!-- ============== TIROIR DROIT : sources + pipeline ============== -->
+    <aside class="sidebar-right" id="sidebar-right">
+      <button class="rail-toggle" id="rail-open-right" aria-label="Déplier le panneau droit" title="Déplier les sources">‹</button>
+      <header class="drawer-header">
+        <span class="drawer-title"><span aria-hidden="true">📎</span> Sources</span>
+        <button class="icon-btn" aria-label="Réduire">›</button>
+      </header>
+      <div id="sources-list" class="sources-list">
+        <p class="hint">Pose une question pour voir les sources.</p>
+      </div>
+
+      <section class="pipeline-section">
+        <div class="section-label">PIPELINE</div>
+        <div id="pipeline-rows" class="pipeline-rows">
+          <p class="hint">—</p>
+        </div>
+      </section>
+
+      <section class="docs-section">
+        <div class="section-label">BASE DE CONNAISSANCES</div>
+        <div id="docs-list" class="docs-list">
+          <p class="hint">Chargement…</p>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+
+  <!-- ============== ÉCRAN DE CONNEXION ============== -->
+  <div class="overlay" id="login-overlay" style="display:none;">
+    <div class="modal login-card">
+      <div class="login-brand">
+        <div class="logo-square"><span aria-hidden="true">🧠</span></div>
+        <div>
+          <div class="login-sub">SONATEL · MÉMOIRE AUGMENTÉE</div>
+          <div class="login-title">Migroo</div>
+        </div>
+      </div>
+      <form id="login-form">
+        <label class="field-label" for="login-user">Identifiant</label>
+        <input type="text" id="login-user" autocomplete="username" placeholder="ex. jdupont" required />
+        <label class="field-label" for="login-pass">Mot de passe</label>
+        <input type="password" id="login-pass" autocomplete="current-password" required />
+        <p class="error" id="login-error" style="display:none;"></p>
+        <button type="submit" class="btn-primary">Se connecter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============== PARAMÈTRES UTILISATEUR ============== -->
+  <div class="overlay" id="settings-overlay" style="display:none;">
+    <div class="modal">
+      <header class="modal-header">
+        <span>⚙ Paramètres</span>
+        <button class="icon-btn modal-close" data-close="settings-overlay" aria-label="Fermer">✕</button>
+      </header>
+
+      <section class="modal-section">
+        <div class="section-label">PROFIL</div>
+        <div class="profile-row">
+          <div class="avatar" id="settings-avatar">—</div>
+          <div>
+            <div class="user-name" id="settings-name">—</div>
+            <div class="user-dept" id="settings-role">—</div>
+          </div>
+          <button class="btn-ghost" id="logout-btn">Se déconnecter</button>
+        </div>
+      </section>
+
+      <section class="modal-section">
+        <div class="section-label">MES RÉPERTOIRES PERSONNELS</div>
+        <p class="hint">Documents indexés pour ton compte uniquement — invisibles
+        pour les autres utilisateurs. La base de connaissances globale reste
+        gérée par l'administrateur.</p>
+        <div id="personal-sources" class="personal-sources"></div>
+        <form id="add-source-form" class="add-source">
+          <input type="text" id="new-source-path" placeholder="C:\Users\moi\Documents\MonDossier" required />
+          <input type="text" id="new-source-name" placeholder="Nom (optionnel)" />
+          <button type="submit" class="btn-primary">Ajouter et indexer</button>
+        </form>
+        <div class="row-actions">
+          <button class="btn-ghost" id="reindex-me-btn">↻ Ré-indexer mes documents</button>
+          <span class="hint" id="personal-index-status"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============== ADMINISTRATION ============== -->
+  <div class="overlay" id="admin-overlay" style="display:none;">
+    <div class="modal modal-wide">
+      <header class="modal-header">
+        <span>🛠 Administration de la pipeline RAG</span>
+        <button class="icon-btn modal-close" data-close="admin-overlay" aria-label="Fermer">✕</button>
+      </header>
+      <div id="admin-body" class="modal-section"><p class="hint">Chargement…</p></div>
+      <section class="modal-section">
+        <div class="row-actions">
+          <button class="btn-primary" id="reindex-global-btn">↻ Ré-indexer la base globale</button>
+          <span class="hint" id="admin-status"></span>
+        </div>
+        <p class="hint">La ré-indexation globale recharge les répertoires de
+        config.yaml sans toucher aux documents personnels des utilisateurs.</p>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>
