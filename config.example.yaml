@@ -96,7 +96,7 @@ llm:
 
   # # OpenAI (clé : OPENAI_API_KEY)
   # provider: "openai"
-  # model: "gpt-4o-mini"          # rapide & pas cher ; ou "gpt-4o", "gpt-5"
+  # model: "gpt-6-luna"           # rapide & pas cher ; ou "gpt-6-sol"
   # temperature: 0.1
 
   # # Anthropic Claude (clé : ANTHROPIC_API_KEY)
