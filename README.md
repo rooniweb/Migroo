@@ -19,42 +19,34 @@ collaborateur. Composant « Agent RAG » d'un programme de copilote IA interne.
 
 ## Architecture
 
-```
-    ┌──────────────────────────┐   ┌─────────────────────────────────┐
-    │  Base commune            │   │  Répertoires personnels         │
-    │  knowledge_base/         │   │  (par utilisateur, privés)      │
-    │  owner = "global"        │   │  owner = "<login>"              │
-    └────────────┬─────────────┘   └────────────┬────────────────────┘
-                 └───────────────┬──────────────┘
-                                 │
-              ┌──────────────────▼───────────────────┐
-              │  Ingest : parse (PDF/DOCX/MD/TXT)    │
-              │  + carte de localisation (page/§/l.) │
-              │  chunk hiérarchique parent 2048 /    │
-              │  enfant 512, overlap 50              │
-              └──────────────────┬───────────────────┘
-                                 │
-              ┌──────────────────▼───────────────────┐
-              │  Embedder : sentence-transformers    │
-              │  (all-MiniLM-L6-v2, 384d, local CPU) │
-              └──────────────────┬───────────────────┘
-                                 │
-              ┌──────────────────▼───────────────────┐
-              │  Qdrant (serveur Docker ou embedded) │
-              │  + index BM25 en mémoire             │
-              └──────────────────┬───────────────────┘
-                                 │ requête + filtre owner
-              ┌──────────────────▼───────────────────┐
-              │  HybridRetriever                     │
-              │  dense + BM25 → fusion RRF → parents │
-              └──────────────────┬───────────────────┘
-                                 │ top-K extraits
-              ┌──────────────────▼───────────────────┐
-              │  LLM (OpenAI / Groq / Claude /       │
-              │       Gemini / Ollama)               │
-              └──────────────────┬───────────────────┘
-                                 │
-                    Réponse + citations + emplacements
+```mermaid
+flowchart TB
+    subgraph SRC["Sources documentaires"]
+        KB["Base commune<br/>owner = global"]
+        PERSO["Répertoires personnels<br/>owner = login · privés"]
+    end
+
+    subgraph ING["Ingestion — en local"]
+        direction TB
+        PARSE["Parsing PDF · DOCX · MD · TXT<br/>+ carte de localisation page · § · ligne"]
+        CHUNK["Découpage hiérarchique<br/>parents 2 048 · enfants 512 · overlap 50"]
+        EMB["Embeddings locaux<br/>all-MiniLM-L6-v2 · CPU"]
+        PARSE --> CHUNK --> EMB
+    end
+
+    KB --> PARSE
+    PERSO --> PARSE
+    EMB --> QD[("Qdrant<br/>vecteurs + champ owner")]
+    CHUNK --> BM[("Index BM25<br/>en mémoire")]
+
+    USER["Utilisateur connecté<br/>interface web · CLI"] --> API["API FastAPI<br/>authentification · SSE · administration"]
+    API --> RET["HybridRetriever<br/>dense + BM25 → fusion RRF<br/>filtré par owner"]
+    QD --> RET
+    BM --> RET
+    RET -->|"extraits parents numérotés"| LLM["LLM multi-fournisseur<br/>OpenAI par défaut"]
+    LLM -->|"réponse streamée"| API
+    API --> CIT["Réponse + citations cliquables<br/>+ emplacement dans le document"]
+    API -.-> PHX["Phoenix<br/>traçage optionnel"]
 ```
 
 **Le filtre `owner` est la garantie de confidentialité** : la recherche ne
