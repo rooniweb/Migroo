@@ -19,35 +19,9 @@ collaborateur. Composant « Agent RAG » d'un programme de copilote IA interne.
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    subgraph SRC["Sources documentaires"]
-        KB["Base commune<br/>owner = global"]
-        PERSO["Répertoires personnels<br/>owner = login · privés"]
-    end
+![Architecture de Migroo](docs/schema-architecture.svg)
 
-    subgraph ING["Ingestion — en local"]
-        direction TB
-        PARSE["Parsing PDF · DOCX · MD · TXT<br/>+ carte de localisation page · § · ligne"]
-        CHUNK["Découpage hiérarchique<br/>parents 2 048 · enfants 512 · overlap 50"]
-        EMB["Embeddings locaux<br/>all-MiniLM-L6-v2 · CPU"]
-        PARSE --> CHUNK --> EMB
-    end
-
-    KB --> PARSE
-    PERSO --> PARSE
-    EMB --> QD[("Qdrant<br/>vecteurs + champ owner")]
-    CHUNK --> BM[("Index BM25<br/>en mémoire")]
-
-    USER["Utilisateur connecté<br/>interface web · CLI"] --> API["API FastAPI<br/>authentification · SSE · administration"]
-    API --> RET["HybridRetriever<br/>dense + BM25 → fusion RRF<br/>filtré par owner"]
-    QD --> RET
-    BM --> RET
-    RET -->|"extraits parents numérotés"| LLM["LLM multi-fournisseur<br/>OpenAI par défaut"]
-    LLM -->|"réponse streamée"| API
-    API --> CIT["Réponse + citations cliquables<br/>+ emplacement dans le document"]
-    API -.-> PHX["Phoenix<br/>traçage optionnel"]
-```
+<sub>Schéma modifiable : ouvrir <code>docs/schema-architecture.excalidraw</code> sur <a href="https://excalidraw.com">excalidraw.com</a>.</sub>
 
 **Le filtre `owner` est la garantie de confidentialité** : la recherche ne
 retourne que les chunks `global` et ceux de l'utilisateur connecté. Un document
